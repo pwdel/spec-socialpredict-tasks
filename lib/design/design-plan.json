@@ -1,60 +1,951 @@
 {
   "schema_version": "1.0",
-  "plan_uid": "00000000-0000-0000-0000-000000000000",
-  "title": "Replace with design plan title",
+  "plan_uid": "7e8c0f1d-83a7-4b18-b4e7-4a6f6c0d9a31",
+  "title": "Frontend Experience Boundary and Baseline Design Plan",
   "status": "draft",
+  "created_at": "2026-05-24T00:00:00Z",
+  "updated_at": "2026-05-24T00:00:00Z",
   "source_context": {
     "task_repo": ".",
     "target_repo": "../socialpredict",
     "scope": [
-      "Replace with target scope"
+      "Frontend production-readiness baseline",
+      "Frontend published language and participant-facing experience boundary",
+      "Frontend API/auth adapter, failure presentation, accessibility, verification, and performance seams",
+      "Deferred frontend platform work captured as explicit future-entry criteria"
     ],
-    "source_documents": [],
+    "source_documents": [
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/00-TRIAGE.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/01-state-management.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/02-performance-optimization.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/03-testing-strategy.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/04-security.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/05-accessibility.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/06-error-handling.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/10-deployment-cicd.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/00-baseline-triage.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/01-long-term-state-platform.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/02-long-term-performance-platform.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/03-long-term-test-infrastructure.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/04-long-term-security-platform.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/05-long-term-accessibility-program.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/06-long-term-i18n-localization.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/07-long-term-pwa-offline-platform.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/08-long-term-analytics-experimentation.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/09-long-term-browser-observability.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/FUTURE/10-long-term-maintenance-automation.md",
+      "../socialpredict/.github/workflows/frontend.yml",
+      "../socialpredict/frontend/src/api/authStorage.js",
+      "../socialpredict/frontend/src/api/httpClient.js",
+      "../socialpredict/frontend/src/helpers/AuthContent.jsx",
+      "../socialpredict/frontend/src/App.jsx"
+    ],
     "related_task_uids": []
   },
   "authors": [
     {
-      "agent": "replace-with-agent-name",
-      "design_posture": "other",
-      "notes": "Replace with the contributing designer posture."
+      "agent": "software-designer-01-evans-agent",
+      "design_posture": "evans",
+      "notes": "Focused on ubiquitous language, bounded contexts, participant-facing domain rules, and the difference between domain ownership and technical seams."
+    },
+    {
+      "agent": "software-designer-02-fowler-agent",
+      "design_posture": "fowler",
+      "notes": "Focused on evolutionary architecture, explicit seams, decision records, feedback loops, and deferred platform commitments."
+    },
+    {
+      "agent": "software-designer-03-martin-agent",
+      "design_posture": "martin",
+      "notes": "Focused on dependency direction, use-case boundaries, policy versus mechanism, adapters, and testability."
+    },
+    {
+      "agent": "codex-coordinator",
+      "design_posture": "hybrid",
+      "notes": "Merged the three designer-agent recommendations into the canonical schema-conforming plan."
     }
   ],
   "summary": {
-    "one_sentence": "Replace with a single-sentence summary of the design problem and direction.",
+    "one_sentence": "SocialPredict should treat the frontend as the participant-facing experience boundary, with explicit API/auth, failure presentation, accessibility, verification, and performance seams before larger browser-platform programs are introduced.",
     "business_outcomes": [
-      "Replace with desired business or delivery outcome."
+      "Reviewers get reliable frontend build evidence on pull requests before broad UI changes land.",
+      "Participants see consistent market, account, auth, and failure language instead of raw backend or runtime details.",
+      "Auth and API behavior can be migrated incrementally without disrupting the current browser-token flow.",
+      "Accessibility and non-color-only interaction expectations become part of the baseline workflow contract.",
+      "Future investments such as Redux, browser observability, PWA/offline, analytics, and strict bundle budgets have clearer entry criteria."
     ],
-    "proposed_direction": "Replace with the recommended direction."
+    "proposed_direction": "Keep the current React/Vite frontend and evolve it through small, explicit seams: API/auth adapters, failure translation, route-access helpers, published language, accessibility interaction contracts, and CI/build feedback. Defer broader platform tools until the baseline seams and ownership decisions are stable."
   },
   "problem": {
-    "statement": "Replace with the problem statement.",
-    "why_now": "Replace with why this work matters now.",
+    "statement": "The frontend is the participant-facing boundary for SocialPredict, but several concerns still leak across UI components: transport construction, token access, backend envelope parsing, route-access policy, raw failure messages, domain labels, and verification evidence.",
+    "why_now": "The May 24 frontend baseline stack established CI build/report feedback, safe global fallback copy, initial auth/API adapter seams, representative migrations, and accessibility fixes. The canonical design plan should now record those decisions and the remaining migration path instead of leaving lib/design/design-plan.json as a placeholder.",
     "out_of_scope": [
-      "Replace with explicit out-of-scope items."
+      "A broad React state-platform rewrite such as immediate Redux or RTK Query adoption.",
+      "Server-managed sessions, CSP enforcement, or browser-token removal without coordinated backend/API design.",
+      "PWA/offline behavior before market/accounting freshness rules exist.",
+      "Browser analytics, experimentation, or APM before event vocabulary, privacy rules, and ownership are defined.",
+      "Strict bundle budgets or forced code splitting before build-size evidence justifies enforcement.",
+      "A full WCAG program or broad visual redesign in this baseline plan.",
+      "Claiming frontend test coverage before the test runner, environment, scripts, and CI command are declared."
     ]
   },
   "design_drivers": {
-    "business_constraints": [],
-    "architecture_drivers": [],
-    "quality_attributes": []
+    "business_constraints": [
+      "Do not disrupt participant market, account, login, password-change, or admin workflows while introducing seams.",
+      "Keep participant-facing language aligned with backend-owned market, accounting, auth, and resolution rules.",
+      "Preserve the existing Docker/Vite development flow and browser-token compatibility until a backend-auth decision supersedes it.",
+      "Prefer incremental changes that are small enough for PR review and local click-through validation."
+    ],
+    "architecture_drivers": [
+      "UI code should depend inward on frontend use-case helpers and policy mappings; HTTP, browser storage, routing, CI, and build tooling remain mechanisms at the edge.",
+      "Canonical language, outcome codes, failure reasons, auth/session meaning, and participant workflow rules are policy and should not be hidden inside components.",
+      "API URL construction, auth-header injection, token storage compatibility, and envelope parsing should converge behind adapters.",
+      "Build feedback should start as a lightweight architecture fitness function before stricter test, budget, or observability gates are added.",
+      "Future platform work should be tied to evidence and ownership decisions rather than assumed as the next default step."
+    ],
+    "quality_attributes": [
+      "Changeability: new frontend behavior should be migrated behind named seams instead of scattered call-site edits.",
+      "Testability: route access, failure translation, API envelope handling, and display-label mappings should be testable without network, router, browser storage, or CI.",
+      "Security: production UI should avoid raw runtime errors and arbitrary diagnostic detail while auth/session ownership remains coordinated with backend/API design.",
+      "Accessibility: core workflows should expose labels, focus behavior, status/error semantics, and non-color-only state cues.",
+      "Observability readiness: browser telemetry should wait for vocabulary, redaction, sampling, and ownership rules.",
+      "Performance accountability: bundle and dependency work should start from reproducible build-size evidence."
+    ]
   },
   "current_state": {
-    "shape": "Replace with a concise description of the current system shape.",
-    "pain_points": [],
-    "constraints": []
+    "shape": "The current frontend is a Vite React application with an initial dedicated frontend CI build, build-size reporting, safe global fallback copy, authStorage and httpClient seams, representative API/auth migrations, and first accessibility improvements. Remaining direct API_URL, fetch, localStorage, unwrapApiResponse, route-policy, and component-level error-message call sites still need migration.",
+    "pain_points": [
+      "Direct transport, token, and envelope parsing remain in multiple UI surfaces, so auth and failure behavior can drift.",
+      "Route access policy is still embedded in route JSX rather than a fully testable policy helper layer.",
+      "Component-level failures can still surface raw or overly generic messages instead of stable public failure reasons and recovery messages.",
+      "Frontend terms such as outcome, position, balance, payout, and failure reason are not yet inventoried against a canonical glossary.",
+      "CI proves a clean install and build/report path, but frontend test tooling and npm test are not yet declared.",
+      "Build-size reporting exists, but dependency budgets and code-splitting thresholds are still informational."
+    ],
+    "constraints": [
+      "The backend owns market lifecycle, accounting truth, canonical outcome codes, auth/session semantics, and durable API contracts.",
+      "The frontend must remain compatible with the current token-in-browser behavior until a coordinated replacement is designed.",
+      "Market, balance, position, payout, and resolution actions require fresh server truth; future cached/offline views must not become actionable without freshness rules.",
+      "Existing charts, forms, and admin workflows should be improved in place before a component-library or visual-system rewrite is justified.",
+      "The active frontend notes currently reference an older spec-socialpredict-tasks-auto path; this plan establishes spec-socialpredict-tasks/lib/design/design-plan.json as the branch's canonical design-plan target."
+    ]
   },
   "target_state": {
-    "overview": "Replace with the target-state overview.",
-    "boundaries": [],
-    "integration_seams": [],
-    "ubiquitous_language": [],
-    "use_cases": [],
-    "domain_rules": [],
-    "patterns": []
+    "overview": "The target frontend architecture keeps domain truth in backend-owned contexts while making the browser application a deliberate experience boundary. React components call into frontend use-case helpers, which use adapter seams for HTTP, token storage, route access, backend envelopes, failure translation, and build verification. Participant-facing language is treated as a published contract surface, not incidental component copy.",
+    "boundaries": [
+      {
+        "name": "Prediction Market Core Context",
+        "kind": "bounded_context",
+        "purpose": "Own market lifecycle, trading, resolution, accounting, and canonical outcome semantics that the frontend must conform to.",
+        "owns": [
+          "Market lifecycle and status truth",
+          "Trading and resolution rules",
+          "Balance, position, payout, and fee semantics",
+          "Canonical outcome codes and backend-owned public failure reasons"
+        ],
+        "does_not_own": [
+          "React component structure",
+          "Browser storage mechanics",
+          "Participant-facing visual labels beyond the published API/domain contract",
+          "Frontend CI or build tooling"
+        ],
+        "downstream_dependencies": [
+          "Frontend Experience Context",
+          "API and Auth Contract Boundary"
+        ],
+        "reason": "Evans-style domain ownership should stay with the market/accounting backend, while the frontend conforms to that language and truth."
+      },
+      {
+        "name": "Frontend Experience Context",
+        "kind": "bounded_context",
+        "purpose": "Own participant-facing workflows, display language, route-level experience, accessibility behavior, and recovery copy.",
+        "owns": [
+          "Participant-facing labels and recovery messages",
+          "Browse, create, buy, sell, resolve, profile, positions, password-change, and admin workflow presentation",
+          "Non-color-only UI state cues and accessible interaction semantics",
+          "Mapping canonical backend terms into frontend display language"
+        ],
+        "does_not_own": [
+          "Backend market/accounting truth",
+          "Auth/session source of truth",
+          "HTTP transport mechanics",
+          "Telemetry storage or vendor-specific observability pipelines"
+        ],
+        "upstream_dependencies": [
+          "Prediction Market Core Context",
+          "API and Auth Contract Boundary"
+        ],
+        "downstream_dependencies": [
+          "Frontend Use Case Layer",
+          "Frontend Failure Presentation Boundary",
+          "Frontend Accessibility Interaction Boundary"
+        ],
+        "reason": "The frontend is where participants experience the product, so its language and recovery behavior need explicit ownership without taking over backend domain rules."
+      },
+      {
+        "name": "Frontend Use Case Layer",
+        "kind": "module",
+        "purpose": "Coordinate frontend workflows without letting React components own transport, storage, backend envelopes, or route policy.",
+        "owns": [
+          "Frontend orchestration for authentication, market browsing, market creation, trading, resolution, profile, positions, and admin content flows",
+          "Calls into API/auth, failure, and route-access seams",
+          "Simple policy mappings that can be unit tested without browser mechanisms"
+        ],
+        "does_not_own": [
+          "Raw fetch calls",
+          "Direct localStorage token access",
+          "Backend response-envelope construction",
+          "Domain accounting or auth/session truth"
+        ],
+        "upstream_dependencies": [
+          "Frontend Experience Context"
+        ],
+        "downstream_dependencies": [
+          "Frontend API/Auth Adapter Boundary",
+          "Frontend Failure Presentation Boundary",
+          "Frontend Route Access Boundary"
+        ],
+        "reason": "Martin-style dependency direction keeps UI components thinner and moves policy and mapping decisions into testable code."
+      },
+      {
+        "name": "API and Auth Contract Boundary",
+        "kind": "integration_boundary",
+        "purpose": "Define the published contract where backend API envelopes, auth/session semantics, and frontend display needs meet.",
+        "owns": [
+          "Backend envelope expectations consumed by the frontend",
+          "Auth/session contract expectations",
+          "Public failure reason taxonomy once defined",
+          "Compatibility terms for browser-token behavior"
+        ],
+        "does_not_own": [
+          "React rendering",
+          "Concrete fetch implementation",
+          "Local UI copy choices beyond contract language",
+          "Server-managed session migration schedule by itself"
+        ],
+        "upstream_dependencies": [
+          "Prediction Market Core Context"
+        ],
+        "downstream_dependencies": [
+          "Frontend API/Auth Adapter Boundary",
+          "Frontend Failure Presentation Boundary"
+        ],
+        "reason": "This boundary prevents frontend-only changes from inventing auth/session or error semantics."
+      },
+      {
+        "name": "Frontend API/Auth Adapter Boundary",
+        "kind": "module",
+        "purpose": "Centralize API URL construction, auth-header injection, browser-token compatibility, and envelope parsing for migrated callers.",
+        "owns": [
+          "authStorage and httpClient behavior",
+          "Authenticated request construction",
+          "Backend envelope unwrapping for migrated call sites",
+          "Temporary compatibility path for existing browser token storage"
+        ],
+        "does_not_own": [
+          "Backend auth/session policy",
+          "Market or account business rules",
+          "Participant-facing failure copy",
+          "Future server-session architecture"
+        ],
+        "upstream_dependencies": [
+          "API and Auth Contract Boundary"
+        ],
+        "downstream_dependencies": [
+          "Frontend Use Case Layer"
+        ],
+        "reason": "A small adapter seam supports gradual migration from direct fetch, API_URL, localStorage, and unwrapApiResponse call sites."
+      },
+      {
+        "name": "Frontend Failure Presentation Boundary",
+        "kind": "module",
+        "purpose": "Translate backend/public failure reasons and runtime failures into user-safe recovery messages.",
+        "owns": [
+          "Recovery-message copy",
+          "Public failure reason display mapping",
+          "Safe global fallback behavior",
+          "Developer-only separation of raw diagnostics from production UI"
+        ],
+        "does_not_own": [
+          "Raw backend exception content",
+          "Telemetry event storage",
+          "Backend reason-code generation",
+          "Arbitrary component-level err.message rendering"
+        ],
+        "upstream_dependencies": [
+          "API and Auth Contract Boundary"
+        ],
+        "downstream_dependencies": [
+          "Frontend Experience Context"
+        ],
+        "reason": "Participants need stable recovery guidance while raw diagnostics stay out of production-facing UI."
+      },
+      {
+        "name": "Frontend Route Access Boundary",
+        "kind": "module",
+        "purpose": "Make authenticated, admin, and must-change-password route decisions explicit and testable.",
+        "owns": [
+          "Route access policy helpers",
+          "Mapping auth state into navigation decisions",
+          "Consistency checks for admin-only and password-change-only flows"
+        ],
+        "does_not_own": [
+          "Backend authorization truth",
+          "Token persistence mechanism",
+          "React Router as a domain policy source"
+        ],
+        "upstream_dependencies": [
+          "API and Auth Contract Boundary"
+        ],
+        "downstream_dependencies": [
+          "Frontend Experience Context"
+        ],
+        "reason": "Inline route JSX makes access policy hard to test and easy to drift; a boundary keeps router mechanics separate from route policy."
+      },
+      {
+        "name": "Frontend Accessibility Interaction Boundary",
+        "kind": "module",
+        "purpose": "Own keyboard, focus, labels, status, and error semantics for core frontend workflows.",
+        "owns": [
+          "Accessible labels and names for interactive controls",
+          "Focus and keyboard behavior for existing core workflows",
+          "Status and error announcements",
+          "Non-color-only state indicators for market and trade surfaces"
+        ],
+        "does_not_own": [
+          "A full design-system rewrite",
+          "A complete WCAG audit program unless separately accepted",
+          "Backend accessibility-independent API semantics"
+        ],
+        "upstream_dependencies": [
+          "Frontend Experience Context"
+        ],
+        "reason": "Accessibility is part of the participant workflow contract and should be improved in place before broad visual-system work."
+      },
+      {
+        "name": "Frontend Verification Baseline Boundary",
+        "kind": "integration_boundary",
+        "purpose": "Own the reproducible CI path for frontend install, build, and build-size reporting.",
+        "owns": [
+          "GitHub Actions Node 22 frontend install and build workflow",
+          "npm ci and npm run build:report evidence",
+          "Future declared frontend test command once tooling exists"
+        ],
+        "does_not_own": [
+          "Product behavior policy",
+          "Undeclared test coverage claims",
+          "Strict performance budgets before evidence supports them",
+          "Full E2E, Lighthouse, or visual regression programs in the baseline"
+        ],
+        "downstream_dependencies": [
+          "Frontend Experience Context"
+        ],
+        "reason": "CI is a feedback seam and architecture fitness function, not a domain boundary."
+      }
+    ],
+    "integration_seams": [
+      {
+        "name": "Frontend Published Language and API Contract Seam",
+        "participants": [
+          "Frontend Experience Context",
+          "Prediction Market Core Context",
+          "API and Auth Contract Boundary"
+        ],
+        "contract": "Backend-owned outcome codes, market states, account fields, auth states, and public failure reasons cross into the frontend through explicit display mappings rather than ad hoc component text.",
+        "notes": "Keep outcome codes distinct from participant-facing labels, and inventory labels against this glossary before broad i18n or analytics work."
+      },
+      {
+        "name": "API/Auth Adapter Seam",
+        "participants": [
+          "Frontend Use Case Layer",
+          "Frontend API/Auth Adapter Boundary",
+          "API and Auth Contract Boundary"
+        ],
+        "contract": "Migrated callers use apiRequest or authenticatedApiRequest; only the adapter touches fetch, API_URL, browser token storage, auth headers, and backend envelope unwrapping.",
+        "notes": "Direct fetch, localStorage token reads, and local unwrapApiResponse calls remain temporary compatibility exceptions until migrated."
+      },
+      {
+        "name": "Failure Translation and Recovery Seam",
+        "participants": [
+          "Frontend Failure Presentation Boundary",
+          "API and Auth Contract Boundary",
+          "Frontend Experience Context"
+        ],
+        "contract": "Backend envelopes and runtime exceptions become stable public failure reasons and recovery messages; raw errors and diagnostic detail remain development-only or future telemetry-only.",
+        "notes": "This protects participant-facing screens from leaking stack traces, arbitrary backend text, or low-quality generic failures."
+      },
+      {
+        "name": "Route Access Decision Seam",
+        "participants": [
+          "Frontend Route Access Boundary",
+          "Frontend Experience Context",
+          "API and Auth Contract Boundary"
+        ],
+        "contract": "Auth state, admin status, and must-change-password state are translated into route decisions through helper policy rather than inline router mechanics.",
+        "notes": "The goal is behavior preservation first, then testability."
+      },
+      {
+        "name": "Accessibility Interaction Seam",
+        "participants": [
+          "Frontend Accessibility Interaction Boundary",
+          "Frontend Experience Context"
+        ],
+        "contract": "Core flows expose labels, keyboard access, focus behavior, status/error semantics, and non-color-only cues as part of the frontend workflow contract.",
+        "notes": "This is the near-term baseline; a full accessibility program remains future-scoped until accepted."
+      },
+      {
+        "name": "Frontend Verification Baseline Seam",
+        "participants": [
+          "Frontend Verification Baseline Boundary",
+          "GitHub Actions",
+          "frontend/package.json"
+        ],
+        "contract": "Pull requests can run a clean Node 22 install and npm run build:report; npm test becomes CI-blocking only after test tooling and scripts are declared.",
+        "notes": "Build-size output is evidence for decisions, not an enforced budget yet."
+      }
+    ],
+    "ubiquitous_language": [
+      {
+        "term": "Participant",
+        "definition": "A person using SocialPredict market or account features.",
+        "synonyms_to_avoid": [
+          "user when role matters"
+        ],
+        "confused_with": [
+          "Admin",
+          "Creator"
+        ]
+      },
+      {
+        "term": "Authenticated Participant",
+        "definition": "A participant with valid frontend auth state under the current backend/API contract.",
+        "confused_with": [
+          "Regular Participant",
+          "Admin"
+        ]
+      },
+      {
+        "term": "Admin",
+        "definition": "A participant with administrative permissions that must come from backend/API authorization state, not route UI assumptions.",
+        "confused_with": [
+          "Creator",
+          "Moderator"
+        ]
+      },
+      {
+        "term": "Creator",
+        "definition": "A participant who creates a market; creator status does not imply admin authority.",
+        "confused_with": [
+          "Admin"
+        ]
+      },
+      {
+        "term": "Market",
+        "definition": "A prediction opportunity with a question, outcomes, close time, lifecycle status, trading state, and resolution state."
+      },
+      {
+        "term": "Market Status",
+        "definition": "The frontend-visible lifecycle state of a market, such as pending, open, closed, resolved, or cancelled when backend semantics support those states.",
+        "confused_with": [
+          "Trading State",
+          "Resolution State"
+        ]
+      },
+      {
+        "term": "Outcome Code",
+        "definition": "A backend-owned canonical value used for market outcome and resolution semantics.",
+        "confused_with": [
+          "Outcome Label"
+        ]
+      },
+      {
+        "term": "Outcome Label",
+        "definition": "Participant-facing text for an outcome; it may be adjusted for clarity or localization later but is not the canonical backend value.",
+        "confused_with": [
+          "Outcome Code"
+        ]
+      },
+      {
+        "term": "Buy Exposure",
+        "definition": "The participant workflow for increasing market exposure by purchasing shares or positions under backend trading rules.",
+        "synonyms_to_avoid": [
+          "bet unless product explicitly chooses that term"
+        ]
+      },
+      {
+        "term": "Sell Exposure",
+        "definition": "The participant workflow for reducing market exposure by selling shares or positions under backend trading rules."
+      },
+      {
+        "term": "Position",
+        "definition": "A participant's current market holding as computed from backend-owned accounting truth.",
+        "confused_with": [
+          "Shares Owned",
+          "Position Value"
+        ]
+      },
+      {
+        "term": "Account Balance",
+        "definition": "Spendable account value as reported by backend-owned accounting logic.",
+        "confused_with": [
+          "Payout",
+          "Profit/Loss"
+        ]
+      },
+      {
+        "term": "Backend Envelope",
+        "definition": "The API response wrapper parsed by frontend adapter code before UI/use-case code consumes data."
+      },
+      {
+        "term": "Public Failure Reason",
+        "definition": "A safe backend- or frontend-mapped reason that can be shown to participants without exposing raw diagnostic details.",
+        "confused_with": [
+          "Raw Error",
+          "Diagnostic Detail"
+        ]
+      },
+      {
+        "term": "Recovery Message",
+        "definition": "Stable participant-facing guidance shown after expected or unexpected failures.",
+        "confused_with": [
+          "Raw Error"
+        ]
+      },
+      {
+        "term": "Raw Error",
+        "definition": "Runtime, stack, or arbitrary backend diagnostic detail that should not appear in production participant-facing UI.",
+        "confused_with": [
+          "Public Failure Reason",
+          "Recovery Message"
+        ]
+      },
+      {
+        "term": "Session",
+        "definition": "The authenticated relationship between participant and backend/API contract; long-term ownership remains coordinated with backend auth design.",
+        "confused_with": [
+          "Token"
+        ]
+      },
+      {
+        "term": "Token",
+        "definition": "The current browser-compatible auth credential mechanism, to be isolated behind authStorage/httpClient until a different backend session design is accepted.",
+        "confused_with": [
+          "Session"
+        ]
+      },
+      {
+        "term": "Frontend Published Language",
+        "definition": "UI labels, messages, and mappings that expose domain meaning to participants and reviewers."
+      }
+    ],
+    "use_cases": [
+      {
+        "name": "Authenticate participant",
+        "actors": [
+          "Participant",
+          "API and Auth Contract Boundary",
+          "Frontend API/Auth Adapter Boundary"
+        ],
+        "goal": "Start and maintain a frontend auth state without components directly owning token storage or auth-header construction."
+      },
+      {
+        "name": "Enforce must-change-password",
+        "actors": [
+          "Authenticated Participant",
+          "Frontend Route Access Boundary",
+          "Frontend Experience Context"
+        ],
+        "goal": "Route the participant to the required password-change flow while preserving backend auth meaning.",
+        "notes": "This should become testable as route policy rather than only manual route behavior."
+      },
+      {
+        "name": "Browse markets",
+        "actors": [
+          "Participant",
+          "Frontend Experience Context",
+          "Prediction Market Core Context"
+        ],
+        "goal": "Show market lists and market status using canonical display language and server-owned truth."
+      },
+      {
+        "name": "Create market",
+        "actors": [
+          "Authenticated Participant",
+          "Frontend Use Case Layer",
+          "Prediction Market Core Context"
+        ],
+        "goal": "Submit a new market through adapter-backed API calls and display expected validation failures through safe recovery copy."
+      },
+      {
+        "name": "Buy exposure",
+        "actors": [
+          "Authenticated Participant",
+          "Frontend Use Case Layer",
+          "Prediction Market Core Context"
+        ],
+        "goal": "Increase a position using fresh backend trading truth and consistent market/account display terms."
+      },
+      {
+        "name": "Sell exposure",
+        "actors": [
+          "Authenticated Participant",
+          "Frontend Use Case Layer",
+          "Prediction Market Core Context"
+        ],
+        "goal": "Reduce a position using fresh backend trading truth and consistent market/account display terms."
+      },
+      {
+        "name": "Resolve market",
+        "actors": [
+          "Admin",
+          "Frontend Route Access Boundary",
+          "Prediction Market Core Context"
+        ],
+        "goal": "Permit authorized resolution flows while keeping authorization and resolution truth backend-owned."
+      },
+      {
+        "name": "View profile, balance, positions, and payouts",
+        "actors": [
+          "Authenticated Participant",
+          "Frontend Experience Context",
+          "Prediction Market Core Context"
+        ],
+        "goal": "Display account and position values without implying stale cached data is actionable truth."
+      },
+      {
+        "name": "Edit admin homepage content",
+        "actors": [
+          "Admin",
+          "Frontend Experience Context",
+          "API and Auth Contract Boundary"
+        ],
+        "goal": "Preserve admin-only content updates while moving auth/API mechanics behind seams."
+      },
+      {
+        "name": "Recover from expected or unexpected failure",
+        "actors": [
+          "Participant",
+          "Frontend Failure Presentation Boundary",
+          "Frontend Experience Context"
+        ],
+        "goal": "Show safe, stable recovery guidance while preserving diagnostics for developer or future telemetry paths."
+      }
+    ],
+    "domain_rules": [
+      {
+        "rule": "Canonical outcome codes must remain distinct from participant-facing outcome labels.",
+        "owner_boundary": "Prediction Market Core Context",
+        "reason": "Display labels can change for clarity or localization, but backend resolution semantics must not."
+      },
+      {
+        "rule": "Frontend labels must conform to canonical SocialPredict terms unless this design plan or its successor amends the glossary.",
+        "owner_boundary": "Frontend Experience Context",
+        "reason": "Participant-facing language is part of the product contract."
+      },
+      {
+        "rule": "Production UI must not expose raw runtime errors, stack detail, or arbitrary backend diagnostic text.",
+        "owner_boundary": "Frontend Failure Presentation Boundary",
+        "reason": "Raw diagnostics can confuse participants and may reveal internal implementation details."
+      },
+      {
+        "rule": "Auth/session semantics are backend/API coordinated; the frontend must not invent session rules through local route or storage behavior.",
+        "owner_boundary": "API and Auth Contract Boundary",
+        "reason": "Frontend-only auth semantics create false confidence and drift from server authorization."
+      },
+      {
+        "rule": "Migrated authenticated calls must use the preferred API/auth adapter path.",
+        "owner_boundary": "Frontend API/Auth Adapter Boundary",
+        "reason": "Centralized request behavior is necessary before session or security changes can be made safely."
+      },
+      {
+        "rule": "Direct fetch(API_URL...), direct token storage access, and local backend-envelope parsing are temporary compatibility exceptions.",
+        "owner_boundary": "Frontend API/Auth Adapter Boundary",
+        "reason": "The baseline permits incremental migration while identifying remaining call sites as design debt."
+      },
+      {
+        "rule": "Buy, sell, resolve, balance, position, payout, and market-status actions require fresh server truth; cached or offline state must be read-only or clearly stale until explicit freshness rules exist.",
+        "owner_boundary": "Prediction Market Core Context",
+        "reason": "Accounting-sensitive workflows must not make stale local data appear authoritative."
+      },
+      {
+        "rule": "Market/trading state must not be conveyed by color alone.",
+        "owner_boundary": "Frontend Accessibility Interaction Boundary",
+        "reason": "State cues are part of the participant accessibility contract."
+      },
+      {
+        "rule": "CI may not claim frontend test coverage until test tooling, environment, scripts, and commands are declared and reproducible.",
+        "owner_boundary": "Frontend Verification Baseline Boundary",
+        "reason": "A build-only gate is useful evidence but not a substitute for declared tests."
+      },
+      {
+        "rule": "Analytics and browser observability must not be introduced before event vocabulary, forbidden fields, privacy, sampling, and ownership are defined.",
+        "owner_boundary": "Frontend Experience Context",
+        "reason": "Participant telemetry can easily leak sensitive behavior or encode unstable language."
+      }
+    ],
+    "patterns": [
+      {
+        "name": "Strangler Fig migration",
+        "why": "Move direct fetch, API_URL, localStorage, and unwrapApiResponse call sites behind adapters slice by slice while preserving behavior.",
+        "risks": [
+          "Mixed old/new call sites can persist too long unless inventory and workstreams stay visible."
+        ]
+      },
+      {
+        "name": "Ports and Adapters",
+        "why": "Treat httpClient, authStorage, route-access helpers, and failure translation as edge adapters around testable frontend use-case policy.",
+        "risks": [
+          "Adapters can become dumping grounds if domain language and use-case ownership are not explicit."
+        ]
+      },
+      {
+        "name": "Anti-Corruption Layer",
+        "why": "Keep backend envelopes, raw errors, and canonical codes distinct from participant-facing labels and recovery messages.",
+        "risks": [
+          "Over-mapping can hide backend contract bugs if diagnostics are not preserved for developers."
+        ]
+      },
+      {
+        "name": "Published Language",
+        "why": "Make market, trading, account, auth, and failure terms visible in the design plan before future i18n, analytics, or visual-system work.",
+        "risks": [
+          "Language will drift if there is no owner for glossary review."
+        ]
+      },
+      {
+        "name": "Architecture Fitness Function",
+        "why": "Use CI build and build-size reporting as lightweight feedback while avoiding premature strict budgets or noisy gates.",
+        "risks": [
+          "Build success alone can be mistaken for runtime or accessibility coverage."
+        ]
+      },
+      {
+        "name": "Decision Log",
+        "why": "Record accepted and deferred frontend architecture decisions so future platform work has visible entry criteria.",
+        "risks": [
+          "Decisions become stale unless updated after significant frontend PRs."
+        ]
+      }
+    ]
   },
-  "decision_log": [],
-  "workstreams": [],
-  "risks": [],
-  "open_questions": [],
-  "next_steps": []
+  "decision_log": [
+    {
+      "id": "ADR-032",
+      "title": "Defer browser platform capabilities until baseline seams are stable",
+      "status": "accepted",
+      "context": "Frontend future notes identify Redux/RTK Query, PWA/offline, analytics, browser APM, strict budgets, and localization as possible long-term work.",
+      "decision": "Treat those capabilities as future platform work gated by evidence, ownership, privacy, freshness, and baseline seam maturity.",
+      "consequences": [
+        "Current work stays focused on API/auth, failure, accessibility, route-access, and CI seams.",
+        "Future platform proposals need explicit entry criteria instead of being assumed as the next step."
+      ]
+    },
+    {
+      "id": "ADR-033",
+      "title": "Treat frontend dependency and performance maintenance as CI evidence before budgets",
+      "status": "accepted",
+      "context": "The frontend now has build-size reporting, but strict budgets and code splitting are not yet justified by measured failure modes.",
+      "decision": "Use npm run build:report as reproducible evidence and defer enforcement thresholds until trends or concrete size problems appear.",
+      "consequences": [
+        "Pull requests can see build-size information without creating brittle early gates.",
+        "A future budget decision should cite observed bundle trends and user impact."
+      ]
+    },
+    {
+      "id": "ADR-034",
+      "title": "Migrate frontend API and auth behavior through adapter seams",
+      "status": "accepted",
+      "context": "The frontend still has direct API_URL, fetch, localStorage, and unwrapApiResponse call sites mixed with newer authStorage/httpClient paths.",
+      "decision": "Continue migrating representative and then high-risk call sites behind API/auth adapters while preserving browser-token compatibility.",
+      "consequences": [
+        "Security and session changes become easier to reason about later.",
+        "The migration is slower than a rewrite but safer for current workflows."
+      ]
+    },
+    {
+      "id": "ADR-035",
+      "title": "Treat frontend published language and public failure copy as domain contract surface",
+      "status": "accepted",
+      "context": "Participants experience market, account, auth, and failure semantics through UI labels and messages, even when backend rules are technically correct.",
+      "decision": "Maintain a glossary and failure-language boundary so frontend display text is reviewed as product/domain language.",
+      "consequences": [
+        "Outcome labels, public failure reasons, and recovery messages require explicit mapping from backend/API truth.",
+        "Future i18n and analytics work can reuse the glossary instead of scraping component copy."
+      ]
+    },
+    {
+      "id": "ADR-036",
+      "title": "Defer server-managed sessions, CSP, and browser telemetry until coordinated design exists",
+      "status": "deferred",
+      "context": "Security and observability improvements need backend, infrastructure, privacy, and ownership decisions to avoid frontend-only security theater.",
+      "decision": "Do not introduce broad server-session migration, CSP enforcement, browser APM, or analytics in this baseline plan.",
+      "consequences": [
+        "The current token compatibility path remains isolated behind adapters.",
+        "Future security/observability work must define ownership, data handling, and migration risk."
+      ]
+    },
+    {
+      "id": "ADR-037",
+      "title": "Add declared frontend test tooling before requiring npm test in CI",
+      "status": "proposed",
+      "context": "The CI baseline builds the frontend, but the project has not yet declared a frontend test runner, environment, or npm test command.",
+      "decision": "Introduce narrow test tooling and scripts before making frontend tests required in the pull-request workflow.",
+      "consequences": [
+        "CI language remains honest about build coverage versus test coverage.",
+        "The first tests can target adapters, route policy, failure translation, and display-label mappings."
+      ]
+    }
+  ],
+  "workstreams": [
+    {
+      "name": "W08 Frontend Experience Boundary and CI Baseline",
+      "objective": "Record and stabilize the initial frontend baseline: published language, API/auth seams, safe fallback behavior, representative migrations, frontend build CI, and build-size reporting.",
+      "depends_on": [],
+      "notes": "The baseline stack has landed in SocialPredict; this design plan records its architecture meaning and follow-up path."
+    },
+    {
+      "name": "W09 Frontend Visual and Accessibility Interaction Baseline",
+      "objective": "Improve existing core screens for labels, keyboard behavior, focus, status/error semantics, and non-color-only state without a broad visual redesign.",
+      "depends_on": [
+        "W08 Frontend Experience Boundary and CI Baseline"
+      ],
+      "notes": "Accessibility is treated as a workflow contract, not only styling cleanup."
+    },
+    {
+      "name": "W10 Frontend API/Auth Migration Completion",
+      "objective": "Inventory and migrate remaining direct API_URL, fetch, localStorage, and unwrapApiResponse call sites behind the adapter seam.",
+      "depends_on": [
+        "W08 Frontend Experience Boundary and CI Baseline"
+      ],
+      "notes": "Prioritize authenticated and accounting-sensitive calls first."
+    },
+    {
+      "name": "W11 Frontend Route and Failure Policy Testability",
+      "objective": "Extract and test route-access, failure-translation, and display-label mappings after test tooling is declared.",
+      "depends_on": [
+        "W08 Frontend Experience Boundary and CI Baseline",
+        "W10 Frontend API/Auth Migration Completion"
+      ],
+      "notes": "This workstream prepares for CI test gates without over-claiming current coverage."
+    },
+    {
+      "name": "W12 Evidence-Led Frontend Performance Review",
+      "objective": "Use build-size reports to identify dependency or code-splitting candidates before defining enforced performance budgets.",
+      "depends_on": [
+        "W08 Frontend Experience Boundary and CI Baseline"
+      ],
+      "notes": "Budget thresholds should cite observed data and user impact."
+    },
+    {
+      "name": "W13 Frontend Future Platform Entry Criteria",
+      "objective": "Define acceptance gates for Redux/RTK Query, PWA/offline, analytics, browser observability, localization, and maintenance automation.",
+      "depends_on": [
+        "W08 Frontend Experience Boundary and CI Baseline",
+        "W11 Frontend Route and Failure Policy Testability"
+      ],
+      "notes": "Future platform work remains deferred until domain ownership, privacy, freshness, and verification rules are explicit."
+    }
+  ],
+  "risks": [
+    {
+      "severity": "high",
+      "statement": "UI/API language drift can make correct backend behavior appear inconsistent or unsafe to participants.",
+      "mitigation": "Maintain the canonical glossary and inventory labels, outcome mappings, and backend public failure reasons against it."
+    },
+    {
+      "severity": "high",
+      "statement": "Raw errors or arbitrary backend text can leak internal detail or create poor recovery behavior in production UI.",
+      "mitigation": "Route expected failures and runtime exceptions through a public failure reason and recovery-message boundary."
+    },
+    {
+      "severity": "high",
+      "statement": "Stale cached market, balance, position, payout, or resolution data could mislead participants in accounting-sensitive workflows.",
+      "mitigation": "Defer PWA/offline and cache-heavy platform behavior until backend freshness rules and read-only stale-state presentation are defined."
+    },
+    {
+      "severity": "medium",
+      "statement": "Technical seams such as CI, adapters, or browser storage can be mistaken for bounded contexts.",
+      "mitigation": "Mark adapters and CI as seams or modules, and keep domain ownership with market/accounting/auth contexts."
+    },
+    {
+      "severity": "medium",
+      "statement": "Direct fetch, token, and envelope call sites can keep auth and failure behavior inconsistent during the transition.",
+      "mitigation": "Track remaining call sites and migrate high-risk authenticated/accounting paths first."
+    },
+    {
+      "severity": "medium",
+      "statement": "Route access policy embedded in JSX is hard to test and easy to drift from backend authorization semantics.",
+      "mitigation": "Move route decisions toward testable helpers while preserving current visible behavior."
+    },
+    {
+      "severity": "medium",
+      "statement": "Premature Redux, PWA, APM, analytics, or strict-budget work could add architecture surface before ownership and evidence exist.",
+      "mitigation": "Keep future platform items behind explicit entry criteria and decision-log updates."
+    },
+    {
+      "severity": "medium",
+      "statement": "Build-only CI feedback can be misread as runtime, accessibility, or test coverage.",
+      "mitigation": "Keep documentation precise: current CI proves install/build/report, and tests become claims only after tooling and scripts exist."
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Who owns canonical SocialPredict language across product, market operations, backend, frontend, and design?",
+      "why_it_matters": "The glossary needs an owner to prevent UI/API/domain drift.",
+      "blocking": false
+    },
+    {
+      "question": "What are the exact backend-owned market status, trading state, and resolution state transitions?",
+      "why_it_matters": "Frontend display labels and disabled/enabled actions should match backend truth.",
+      "blocking": false
+    },
+    {
+      "question": "Which backend response fields are authoritative public failure reasons, and which are diagnostic-only?",
+      "why_it_matters": "Failure translation depends on a stable taxonomy rather than arbitrary error strings.",
+      "blocking": false
+    },
+    {
+      "question": "What are the authoritative accounting meanings for balance, exposure, shares owned, position value, payout, fees, and profit/loss?",
+      "why_it_matters": "Account and position screens need terms that do not mislead participants.",
+      "blocking": false
+    },
+    {
+      "question": "Which frontend actions require fresh server truth before the participant can proceed?",
+      "why_it_matters": "This is the entry criterion for cache-heavy state, PWA/offline behavior, or optimistic UI decisions.",
+      "blocking": false
+    },
+    {
+      "question": "What is the long-term auth/session direction: browser-token compatibility, server-managed sessions, or a staged hybrid?",
+      "why_it_matters": "The adapter seam should isolate current behavior but cannot choose backend session policy alone.",
+      "blocking": false
+    },
+    {
+      "question": "What privacy, redaction, forbidden-field, sampling, and ownership rules govern future browser telemetry and analytics?",
+      "why_it_matters": "Observability and experimentation can expose participant behavior if introduced without policy.",
+      "blocking": false
+    },
+    {
+      "question": "What minimum frontend test command and scope should become CI-blocking?",
+      "why_it_matters": "CI should not require npm test until test tooling is explicit and useful.",
+      "blocking": false
+    },
+    {
+      "question": "What build-size threshold or user-impact evidence would justify enforced budgets or code splitting?",
+      "why_it_matters": "Performance gates need evidence to avoid noisy or arbitrary failure modes.",
+      "blocking": false
+    },
+    {
+      "question": "Should future frontend notes reference spec-socialpredict-tasks/lib/design/design-plan.json instead of the older spec-socialpredict-tasks-auto path?",
+      "why_it_matters": "The canonical design-plan path should be unambiguous across docs and task automation.",
+      "blocking": false
+    }
+  ],
+  "next_steps": [
+    "Review the glossary for market, trading, resolution, account, auth, and failure terms with product/backend owners.",
+    "Inventory frontend labels and backend failure handling against the glossary and record drift as follow-up tasks.",
+    "Inventory remaining direct API_URL, fetch, localStorage, and unwrapApiResponse call sites and prioritize authenticated/accounting-sensitive migrations.",
+    "Extract route-access and failure-translation policy into testable helpers where behavior can be preserved exactly.",
+    "Declare frontend test tooling and an npm test command before adding a CI test gate.",
+    "Use build-size report output to decide whether dependency cleanup, lazy loading, or budgets are warranted.",
+    "Confirm the canonical spec repo path and update any frontend notes that still point at spec-socialpredict-tasks-auto."
+  ]
 }
