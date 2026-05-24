@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "plan_uid": "7e8c0f1d-83a7-4b18-b4e7-4a6f6c0d9a31",
-  "title": "Frontend Experience Boundary and Baseline Design Plan",
+  "title": "SocialPredict Baseline Design Plan",
   "status": "draft",
   "created_at": "2026-05-24T00:00:00Z",
   "updated_at": "2026-05-24T00:00:00Z",
@@ -12,7 +12,9 @@
       "Frontend production-readiness baseline",
       "Frontend published language and participant-facing experience boundary",
       "Frontend API/auth adapter, failure presentation, accessibility, verification, and performance seams",
-      "Deferred frontend platform work captured as explicit future-entry criteria"
+      "Deferred frontend platform work captured as explicit future-entry criteria",
+      "Moderator-mode backend persistence and migration convention",
+      "Persistent role/status, lifecycle/approval state, contract amendment, and cancellation/refund audit data"
     ],
     "source_documents": [
       "../socialpredict/README/PRODUCTION-NOTES/FRONTEND/00-TRIAGE.md",
@@ -38,7 +40,16 @@
       "../socialpredict/frontend/src/api/authStorage.js",
       "../socialpredict/frontend/src/api/httpClient.js",
       "../socialpredict/frontend/src/helpers/AuthContent.jsx",
-      "../socialpredict/frontend/src/App.jsx"
+      "../socialpredict/frontend/src/App.jsx",
+      "../socialpredict/README/PRODUCTION-NOTES/FEATURES/01/01-moderators.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FEATURES/01/DESIGN.md",
+      "../socialpredict/README/PRODUCTION-NOTES/FEATURES/01/PLAN.md",
+      "../socialpredict/backend/migration/migrate.go",
+      "../socialpredict/backend/migration/migrate_test.go",
+      "../socialpredict/backend/migration/migrations/20251013_080000_core_models.go",
+      "../socialpredict/backend/migration/migrations/20251013_080000_core_models_test.go",
+      "../socialpredict/backend/migration/migrations/20251020_140500_add_market_labels.go",
+      "../socialpredict/backend/migration/migrations/20251020_140500_add_market_labels_test.go"
     ],
     "related_task_uids": []
   },
@@ -65,19 +76,20 @@
     }
   ],
   "summary": {
-    "one_sentence": "SocialPredict should treat the frontend as the participant-facing experience boundary, with explicit API/auth, failure presentation, accessibility, verification, and performance seams before larger browser-platform programs are introduced.",
+    "one_sentence": "SocialPredict should treat frontend experience and moderator-mode persistence as explicit design boundaries, using clear API/auth/failure/accessibility seams and additive timestamped Go migrations before larger platform programs are introduced.",
     "business_outcomes": [
       "Reviewers get reliable frontend build evidence on pull requests before broad UI changes land.",
       "Participants see consistent market, account, auth, and failure language instead of raw backend or runtime details.",
       "Auth and API behavior can be migrated incrementally without disrupting the current browser-token flow.",
       "Accessibility and non-color-only interaction expectations become part of the baseline workflow contract.",
-      "Future investments such as Redux, browser observability, PWA/offline, analytics, and strict bundle budgets have clearer entry criteria."
+      "Future investments such as Redux, browser observability, PWA/offline, analytics, and strict bundle budgets have clearer entry criteria.",
+      "Moderator-mode storage changes are reviewable because persistent role/status, lifecycle, amendment, and cancellation/refund data are introduced through additive timestamped Go migrations with practical migration tests."
     ],
-    "proposed_direction": "Keep the current React/Vite frontend and evolve it through small, explicit seams: API/auth adapters, failure translation, route-access helpers, published language, accessibility interaction contracts, and CI/build feedback. Defer broader platform tools until the baseline seams and ownership decisions are stable."
+    "proposed_direction": "Keep the current React/Vite frontend and evolve it through small, explicit seams: API/auth adapters, failure translation, route-access helpers, published language, accessibility interaction contracts, and CI/build feedback. Defer broader platform tools until the baseline seams and ownership decisions are stable. Moderator mode persistence should follow the backend migration convention: timestamped Go migrations under backend/migration/migrations, compact timestamp registration IDs, additive schema changes where possible, and package-local migration tests where practical."
   },
   "problem": {
-    "statement": "The frontend is the participant-facing boundary for SocialPredict, but several concerns still leak across UI components: transport construction, token access, backend envelope parsing, route-access policy, raw failure messages, domain labels, and verification evidence.",
-    "why_now": "The May 24 frontend baseline stack established CI build/report feedback, safe global fallback copy, initial auth/API adapter seams, representative migrations, and accessibility fixes. The canonical design plan should now record those decisions and the remaining migration path instead of leaving lib/design/design-plan.json as a placeholder.",
+    "statement": "The frontend is the participant-facing boundary for SocialPredict, but several concerns still leak across UI components: transport construction, token access, backend envelope parsing, route-access policy, raw failure messages, domain labels, and verification evidence. Moderator mode also introduces persistent backend state for governance and market-contract history, so role/status, lifecycle/approval, amendment, and cancellation/refund audit changes need a declared migration path.",
+    "why_now": "The May 24 frontend baseline stack established CI build/report feedback, safe global fallback copy, initial auth/API adapter seams, representative migrations, and accessibility fixes. The canonical design plan should now record those decisions and the remaining migration path instead of leaving lib/design/design-plan.json as a placeholder. PR #705 made moderator-mode migration expectations explicit in the feature design and implementation plan, including timestamped Go migrations, compact registration IDs, additive changes, and migration tests where practical.",
     "out_of_scope": [
       "A broad React state-platform rewrite such as immediate Redux or RTK Query adoption.",
       "Server-managed sessions, CSP enforcement, or browser-token removal without coordinated backend/API design.",
@@ -85,7 +97,8 @@
       "Browser analytics, experimentation, or APM before event vocabulary, privacy rules, and ownership are defined.",
       "Strict bundle budgets or forced code splitting before build-size evidence justifies enforcement.",
       "A full WCAG program or broad visual redesign in this baseline plan.",
-      "Claiming frontend test coverage before the test runner, environment, scripts, and CI command are declared."
+      "Claiming frontend test coverage before the test runner, environment, scripts, and CI command are declared.",
+      "Implementing moderator-mode schema changes through ad hoc AutoMigrate calls, destructive rewrites, or untested manual SQL outside the migration convention."
     ]
   },
   "design_drivers": {
@@ -93,14 +106,19 @@
       "Do not disrupt participant market, account, login, password-change, or admin workflows while introducing seams.",
       "Keep participant-facing language aligned with backend-owned market, accounting, auth, and resolution rules.",
       "Preserve the existing Docker/Vite development flow and browser-token compatibility until a backend-auth decision supersedes it.",
-      "Prefer incremental changes that are small enough for PR review and local click-through validation."
+      "Prefer incremental changes that are small enough for PR review and local click-through validation.",
+      "Moderator-mode schema work must preserve existing open-mode installs and avoid destructive rewrites of audit-relevant state.",
+      "Schema changes must be independently reviewable as timestamped Go migrations with clear registration IDs and focused tests where practical."
     ],
     "architecture_drivers": [
       "UI code should depend inward on frontend use-case helpers and policy mappings; HTTP, browser storage, routing, CI, and build tooling remain mechanisms at the edge.",
       "Canonical language, outcome codes, failure reasons, auth/session meaning, and participant workflow rules are policy and should not be hidden inside components.",
       "API URL construction, auth-header injection, token storage compatibility, and envelope parsing should converge behind adapters.",
       "Build feedback should start as a lightweight architecture fitness function before stricter test, budget, or observability gates are added.",
-      "Future platform work should be tied to evidence and ownership decisions rather than assumed as the next default step."
+      "Future platform work should be tied to evidence and ownership decisions rather than assumed as the next default step.",
+      "Persistent moderator-mode changes should cross a Repository and Migration boundary rather than leaking storage mutation into handlers or frontend screens.",
+      "Migration files should use the readable YYYYMMDD_HHMMSS_description.go filename while registering with the compact YYYYMMDDHHMMSS migration ID used by backend/migration.",
+      "Cancellation/refund audit linkage requires transaction-scoped persistence that can be verified against Postgres behavior."
     ],
     "quality_attributes": [
       "Changeability: new frontend behavior should be migrated behind named seams instead of scattered call-site edits.",
@@ -108,7 +126,10 @@
       "Security: production UI should avoid raw runtime errors and arbitrary diagnostic detail while auth/session ownership remains coordinated with backend/API design.",
       "Accessibility: core workflows should expose labels, focus behavior, status/error semantics, and non-color-only state cues.",
       "Observability readiness: browser telemetry should wait for vocabulary, redaction, sampling, and ownership rules.",
-      "Performance accountability: bundle and dependency work should start from reproducible build-size evidence."
+      "Performance accountability: bundle and dependency work should start from reproducible build-size evidence.",
+      "Data safety: migrations should be additive and backward-compatible where possible, with no hard deletion for governance or market-contract audit state.",
+      "Migration testability: package-local tests should prove schema creation, default backfills, and idempotent column additions where practical.",
+      "Auditability: moderator promotion, suspension, approval, amendment, cancellation, and refund linkage should remain reconstructable from persisted data."
     ]
   },
   "current_state": {
@@ -119,18 +140,22 @@
       "Component-level failures can still surface raw or overly generic messages instead of stable public failure reasons and recovery messages.",
       "Frontend terms such as outcome, position, balance, payout, and failure reason are not yet inventoried against a canonical glossary.",
       "CI proves a clean install and build/report path, but frontend test tooling and npm test are not yet declared.",
-      "Build-size reporting exists, but dependency budgets and code-splitting thresholds are still informational."
+      "Build-size reporting exists, but dependency budgets and code-splitting thresholds are still informational.",
+      "Moderator mode has a feature design and implementation plan in SocialPredict PR #705, but the canonical design plan also needs to record the backend migration convention and persistent-data expectations.",
+      "Existing migration examples show timestamped Go files under backend/migration/migrations, compact IDs registered with backend/migration, and package-local migration tests for additive/default behavior."
     ],
     "constraints": [
       "The backend owns market lifecycle, accounting truth, canonical outcome codes, auth/session semantics, and durable API contracts.",
       "The frontend must remain compatible with the current token-in-browser behavior until a coordinated replacement is designed.",
       "Market, balance, position, payout, and resolution actions require fresh server truth; future cached/offline views must not become actionable without freshness rules.",
       "Existing charts, forms, and admin workflows should be improved in place before a component-library or visual-system rewrite is justified.",
-      "The active frontend notes currently reference an older spec-socialpredict-tasks-auto path; this plan establishes spec-socialpredict-tasks/lib/design/design-plan.json as the branch's canonical design-plan target."
+      "The active frontend notes currently reference an older spec-socialpredict-tasks-auto path; this plan establishes spec-socialpredict-tasks/lib/design/design-plan.json as the branch's canonical design-plan target.",
+      "Moderator mode will require persistent role/status, lifecycle/approval metadata, append-only contract amendment records, cancellation metadata, and cancellation/refund audit linkage.",
+      "Migration examples to preserve as convention include backend/migration/migrations/20251013_080000_core_models.go and backend/migration/migrations/20251020_140500_add_market_labels.go."
     ]
   },
   "target_state": {
-    "overview": "The target frontend architecture keeps domain truth in backend-owned contexts while making the browser application a deliberate experience boundary. React components call into frontend use-case helpers, which use adapter seams for HTTP, token storage, route access, backend envelopes, failure translation, and build verification. Participant-facing language is treated as a published contract surface, not incidental component copy.",
+    "overview": "The target frontend architecture keeps domain truth in backend-owned contexts while making the browser application a deliberate experience boundary. React components call into frontend use-case helpers, which use adapter seams for HTTP, token storage, route access, backend envelopes, failure translation, and build verification. Participant-facing language is treated as a published contract surface, not incidental component copy. Backend feature work that changes persistent data crosses an explicit migration boundary: schema changes are additive where possible, timestamped as Go migrations, registered with compact IDs, and tested locally when practical.",
     "boundaries": [
       {
         "name": "Prediction Market Core Context",
@@ -140,17 +165,23 @@
           "Market lifecycle and status truth",
           "Trading and resolution rules",
           "Balance, position, payout, and fee semantics",
-          "Canonical outcome codes and backend-owned public failure reasons"
+          "Canonical outcome codes and backend-owned public failure reasons",
+          "Moderator proposal, approval, rejection, publication, and cancellation lifecycle state",
+          "Append-only market contract amendment and contract version reference rules",
+          "Cancellation actor, reason, timestamp, and contract-version reference requirements"
         ],
         "does_not_own": [
           "React component structure",
           "Browser storage mechanics",
           "Participant-facing visual labels beyond the published API/domain contract",
-          "Frontend CI or build tooling"
+          "Frontend CI or build tooling",
+          "Database migration file naming and registration mechanics",
+          "Frontend approval dashboard layout"
         ],
         "downstream_dependencies": [
           "Frontend Experience Context",
-          "API and Auth Contract Boundary"
+          "API and Auth Contract Boundary",
+          "Backend Persistence and Migration Boundary"
         ],
         "reason": "Evans-style domain ownership should stay with the market/accounting backend, while the frontend conforms to that language and truth."
       },
@@ -340,6 +371,78 @@
           "Frontend Experience Context"
         ],
         "reason": "CI is a feedback seam and architecture fitness function, not a domain boundary."
+      },
+      {
+        "name": "Participant Account Context",
+        "kind": "bounded_context",
+        "purpose": "Own participant identity, role constants, moderator status, suspension state, and role/status audit facts.",
+        "owns": [
+          "Stable ADMIN, REGULAR, and MODERATOR role values or typed equivalents",
+          "Moderator active and suspended status semantics",
+          "Suspension reason, actor, and timestamp facts",
+          "Audit facts for role and suspension changes"
+        ],
+        "does_not_own": [
+          "Market publication lifecycle",
+          "Trade ledger accounting",
+          "Frontend-only role assumptions",
+          "Raw database migration mechanics"
+        ],
+        "downstream_dependencies": [
+          "Prediction Market Core Context",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "reason": "Moderator mode requires persistent governance facts that should be domain-owned before API or UI surfaces consume them."
+      },
+      {
+        "name": "Betting and Position Ledger Context",
+        "kind": "bounded_context",
+        "purpose": "Own trade, position, sale recovery, refund, and cancellation accounting rules.",
+        "owns": [
+          "Buy and sell accounting rules",
+          "Moderator self-trade guard impact on buy and sell paths",
+          "Net unrecovered exposure calculation",
+          "Cancellation refund ledger entries and zero remaining claim value after cancellation"
+        ],
+        "does_not_own": [
+          "Market title or description wording",
+          "Admin approval dashboard presentation",
+          "Migration file naming convention",
+          "Frontend display of refund outcomes"
+        ],
+        "upstream_dependencies": [
+          "Prediction Market Core Context",
+          "Participant Account Context"
+        ],
+        "downstream_dependencies": [
+          "Backend Persistence and Migration Boundary"
+        ],
+        "reason": "Cancellation refunds are accounting-sensitive and need a domain owner plus Postgres-backed verification."
+      },
+      {
+        "name": "Backend Persistence and Migration Boundary",
+        "kind": "integration_boundary",
+        "purpose": "Own schema-change delivery through the existing backend migration system and preserve audit-relevant data history.",
+        "owns": [
+          "Timestamped Go migration files under backend/migration/migrations",
+          "Readable YYYYMMDD_HHMMSS_description.go migration filenames",
+          "Compact YYYYMMDDHHMMSS registration IDs passed to migration.Register",
+          "Additive and backward-compatible schema changes where possible",
+          "Package-local migration tests where practical",
+          "Persistence translation between repositories, legacy models, and domain use-case needs"
+        ],
+        "does_not_own": [
+          "Moderator product policy",
+          "Market lifecycle domain rules",
+          "Ledger refund math",
+          "Frontend dashboard presentation"
+        ],
+        "upstream_dependencies": [
+          "Participant Account Context",
+          "Prediction Market Core Context",
+          "Betting and Position Ledger Context"
+        ],
+        "reason": "Moderator mode changes persistent data and needs an explicit migration convention so schema work stays reviewable and audit safe."
       }
     ],
     "integration_seams": [
@@ -401,6 +504,37 @@
         ],
         "contract": "Pull requests can run a clean Node 22 install and npm run build:report; npm test becomes CI-blocking only after test tooling and scripts are declared.",
         "notes": "Build-size output is evidence for decisions, not an enforced budget yet."
+      },
+      {
+        "name": "Moderator Persistence Migration Seam",
+        "participants": [
+          "Participant Account Context",
+          "Prediction Market Core Context",
+          "Betting and Position Ledger Context",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "contract": "Any moderator-mode schema change for role/status, lifecycle/approval metadata, contract amendments, or cancellation/refund linkage is delivered as an additive timestamped Go migration under backend/migration/migrations and registered with the compact timestamp ID.",
+        "notes": "Use the existing convention shown by 20251013_080000_core_models.go and 20251020_140500_add_market_labels.go; add migration tests where defaults, idempotence, or schema creation need proof."
+      },
+      {
+        "name": "Contract Amendment Persistence Seam",
+        "participants": [
+          "Prediction Market Core Context",
+          "Backend Persistence and Migration Boundary",
+          "Frontend Experience Context"
+        ],
+        "contract": "Market title and description changes are represented as append-only amendment/change-record data with actor, reason, timestamp, prior/current contract version reference, changed field, and approval metadata where required.",
+        "notes": "The frontend may display the effective contract and collapsed change record, but the backend creates and persists the audit history."
+      },
+      {
+        "name": "Cancellation Refund Audit Linkage Seam",
+        "participants": [
+          "Prediction Market Core Context",
+          "Betting and Position Ledger Context",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "contract": "Admin cancellation stores cancellation actor, reason, timestamp, and contract version reference, links the cancellation/refund event to generated ledger entries, and commits market state plus refund ledger writes atomically.",
+        "notes": "Refund truth must be proven with DSN-gated Postgres tests for no-sell, partial-sell, full-sell, and multi-user scenarios before the accounting behavior is considered proven."
       }
     ],
     "ubiquitous_language": [
@@ -535,6 +669,60 @@
       {
         "term": "Frontend Published Language",
         "definition": "UI labels, messages, and mappings that expose domain meaning to participants and reviewers."
+      },
+      {
+        "term": "Moderator Status",
+        "definition": "Persistent moderator state such as active or suspended, separate from role and deletion state.",
+        "confused_with": [
+          "Role",
+          "Account Status"
+        ]
+      },
+      {
+        "term": "Approval Metadata",
+        "definition": "Stored actor, timestamp, decision, reason, and related state for market proposal approval or rejection."
+      },
+      {
+        "term": "Contract Amendment",
+        "definition": "Append-only clarification or correction to market contract text that creates a backend-generated change record.",
+        "confused_with": [
+          "In-place title or description update"
+        ]
+      },
+      {
+        "term": "Contract Version Reference",
+        "definition": "Stable reference, such as a SHA, for the effective market contract version at a point in time."
+      },
+      {
+        "term": "Cancellation Refund Event",
+        "definition": "Auditable event for an admin-yanked market that links cancellation metadata to generated refund ledger entries.",
+        "confused_with": [
+          "Ordinary N/A resolution"
+        ]
+      },
+      {
+        "term": "Net Unrecovered Exposure",
+        "definition": "Participant money still at risk after subtracting value already recovered through sell activity.",
+        "confused_with": [
+          "Gross buys",
+          "Current shares only"
+        ]
+      },
+      {
+        "term": "Timestamped Go Migration",
+        "definition": "Backend schema migration implemented as a Go file under backend/migration/migrations using the readable YYYYMMDD_HHMMSS_description.go filename pattern."
+      },
+      {
+        "term": "Compact Migration ID",
+        "definition": "The compact YYYYMMDDHHMMSS timestamp string passed to migration.Register for ordering and recording applied migrations."
+      },
+      {
+        "term": "Additive Migration",
+        "definition": "A migration that adds or backfills schema/data in a backward-compatible way where possible, avoiding destructive rewrites of audit-relevant state."
+      },
+      {
+        "term": "Package-local Migration Test",
+        "definition": "A focused test colocated with migration code that proves migration behavior such as schema creation, default backfill, or idempotent column addition."
       }
     ],
     "use_cases": [
@@ -628,6 +816,53 @@
           "Frontend Experience Context"
         ],
         "goal": "Show safe, stable recovery guidance while preserving diagnostics for developer or future telemetry paths."
+      },
+      {
+        "name": "Promote, suspend, or unsuspend moderator with audit",
+        "actors": [
+          "Admin",
+          "Participant Account Context",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "goal": "Persist role/status changes and audit facts so moderator authority can be enforced and reviewed."
+      },
+      {
+        "name": "Persist proposed-market lifecycle and approval metadata",
+        "actors": [
+          "Admin",
+          "Moderator",
+          "Prediction Market Core Context",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "goal": "Store proposed, rejected, published, cancelled, and related approval/rejection metadata without exposing proposed markets as tradable."
+      },
+      {
+        "name": "Record append-only contract amendment",
+        "actors": [
+          "Moderator",
+          "Admin",
+          "Prediction Market Core Context",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "goal": "Preserve original contract text while adding ordered change records and contract version references."
+      },
+      {
+        "name": "Cancel market with refund audit linkage",
+        "actors": [
+          "Admin",
+          "Prediction Market Core Context",
+          "Betting and Position Ledger Context"
+        ],
+        "goal": "Persist cancellation metadata and link generated refund ledger entries in one transaction-scoped unit of work."
+      },
+      {
+        "name": "Apply backend schema migration",
+        "actors": [
+          "Engineer",
+          "Backend Persistence and Migration Boundary"
+        ],
+        "goal": "Introduce moderator-mode schema changes through timestamped Go migrations, compact registration IDs, and package-local tests where practical.",
+        "notes": "This is an implementation use case for design governance rather than participant-facing behavior."
       }
     ],
     "domain_rules": [
@@ -680,6 +915,46 @@
         "rule": "Analytics and browser observability must not be introduced before event vocabulary, forbidden fields, privacy, sampling, and ownership are defined.",
         "owner_boundary": "Frontend Experience Context",
         "reason": "Participant telemetry can easily leak sensitive behavior or encode unstable language."
+      },
+      {
+        "rule": "Moderator-mode schema changes must use timestamped Go migration files under backend/migration/migrations.",
+        "owner_boundary": "Backend Persistence and Migration Boundary",
+        "reason": "Schema changes should be reviewable and consistent with the existing migration system."
+      },
+      {
+        "rule": "Migration files should use readable YYYYMMDD_HHMMSS_description.go filenames and register with compact YYYYMMDDHHMMSS IDs through migration.Register.",
+        "owner_boundary": "Backend Persistence and Migration Boundary",
+        "reason": "The filename is human-readable while the compact ID is what the migration package records and orders."
+      },
+      {
+        "rule": "Migrations should be additive and backward-compatible where possible; governance, contract, cancellation, and ledger audit state must not be hard-deleted or destructively rewritten.",
+        "owner_boundary": "Backend Persistence and Migration Boundary",
+        "reason": "Moderator mode depends on reconstructable audit and accounting history."
+      },
+      {
+        "rule": "Package-local migration tests should be included where practical, especially for default backfills, idempotent column additions, lifecycle state, amendment/change-record tables, and cancellation/refund linkage.",
+        "owner_boundary": "Backend Persistence and Migration Boundary",
+        "reason": "Migration behavior is production data behavior and needs proof outside handler/domain tests."
+      },
+      {
+        "rule": "Moderator mode must persist role/status, lifecycle/approval state, contract amendment records, and cancellation/refund audit linkage before UI dashboards rely on those concepts.",
+        "owner_boundary": "Backend Persistence and Migration Boundary",
+        "reason": "Frontend and API surfaces should not invent state that is not durable."
+      },
+      {
+        "rule": "Original market title and description must not be overwritten in place; approved clarifications are append-only contract amendments with backend-generated change records.",
+        "owner_boundary": "Prediction Market Core Context",
+        "reason": "Market contracts need durable history for participant trust and cancellation review."
+      },
+      {
+        "rule": "Cancellation state, cancellation/refund event linkage, and refund ledger entries must commit atomically.",
+        "owner_boundary": "Betting and Position Ledger Context",
+        "reason": "Partial cancellation writes would corrupt participant balances and audit history."
+      },
+      {
+        "rule": "Cancellation refund math for moderator-mode yanks must be proven with DSN-gated Postgres tests, including partial sell-out and full sell-out scenarios.",
+        "owner_boundary": "Betting and Position Ledger Context",
+        "reason": "SQLite or fake-backed tests are not enough for accounting-sensitive repository behavior."
       }
     ],
     "patterns": [
@@ -723,6 +998,20 @@
         "why": "Record accepted and deferred frontend architecture decisions so future platform work has visible entry criteria.",
         "risks": [
           "Decisions become stale unless updated after significant frontend PRs."
+        ]
+      },
+      {
+        "name": "Timestamped Additive Migration",
+        "why": "Use timestamped Go migrations to introduce persistent role/status, lifecycle, amendment, and cancellation/refund audit data without destructive rewrites.",
+        "risks": [
+          "Migrations can become implicit AutoMigrate behavior unless each storage change has a reviewed file, compact ID, and practical test."
+        ]
+      },
+      {
+        "name": "Audit Linkage",
+        "why": "Tie governance actions and refund-generating cancellation events to actors, reasons, timestamps, contract references, and ledger entries.",
+        "risks": [
+          "Audit rows without ledger linkage or transaction scope can create an unverifiable cancellation history."
         ]
       }
     ]
@@ -793,6 +1082,18 @@
         "CI language remains honest about build coverage versus test coverage.",
         "The first tests can target adapters, route policy, failure translation, and display-label mappings."
       ]
+    },
+    {
+      "id": "ADR-038",
+      "title": "Use timestamped Go migrations for moderator-mode persistence changes",
+      "status": "accepted",
+      "context": "Moderator mode requires durable schema changes for participant role/status, market lifecycle and approval metadata, append-only contract amendments, cancellation metadata, and cancellation/refund audit linkage.",
+      "decision": "All moderator-mode schema changes must use timestamped Go migrations under backend/migration/migrations, register compact timestamp IDs through backend/migration, stay additive where possible, and include package-local migration tests where practical.",
+      "consequences": [
+        "Implementation PRs have a concrete migration checklist before adding persistent moderator-mode state.",
+        "Reviewers can compare new migrations to existing examples such as 20251013_080000_core_models.go and 20251020_140500_add_market_labels.go.",
+        "Data and audit behavior remain visible in the canonical design plan instead of only in feature docs."
+      ]
     }
   ],
   "workstreams": [
@@ -843,6 +1144,22 @@
         "W11 Frontend Route and Failure Policy Testability"
       ],
       "notes": "Future platform work remains deferred until domain ownership, privacy, freshness, and verification rules are explicit."
+    },
+    {
+      "name": "W14 Moderator Mode Backend Persistence and Migration Baseline",
+      "objective": "Define and enforce the migration path for persistent moderator role/status, market lifecycle and approval metadata, contract amendments, and cancellation/refund audit linkage.",
+      "depends_on": [
+        "W08 Frontend Experience Boundary and CI Baseline"
+      ],
+      "notes": "Implementation slices that alter storage should include timestamped Go migrations, compact IDs, additive/backward-compatible behavior where possible, and package-local migration tests where practical."
+    },
+    {
+      "name": "W15 Moderator Cancellation Refund Truth Tests",
+      "objective": "Prove admin-yank cancellation refund math and atomic state/ledger writes against Postgres for no-sell, partial-sell, full-sell, and multi-user scenarios.",
+      "depends_on": [
+        "W14 Moderator Mode Backend Persistence and Migration Baseline"
+      ],
+      "notes": "The tests should be DSN-gated like existing Postgres truth tests so normal go test skips them when no DSN is configured."
     }
   ],
   "risks": [
@@ -885,6 +1202,26 @@
       "severity": "medium",
       "statement": "Build-only CI feedback can be misread as runtime, accessibility, or test coverage.",
       "mitigation": "Keep documentation precise: current CI proves install/build/report, and tests become claims only after tooling and scripts exist."
+    },
+    {
+      "severity": "high",
+      "statement": "Moderator-mode schema changes implemented outside the migration convention could create unreviewed production data behavior.",
+      "mitigation": "Require timestamped Go migrations under backend/migration/migrations with compact registration IDs and practical package-local tests."
+    },
+    {
+      "severity": "high",
+      "statement": "Cancellation audit rows without transactionally linked refund ledger entries could make admin yanks economically unverifiable.",
+      "mitigation": "Persist cancellation state, event linkage, and refund ledger entries inside one unit of work and prove it with Postgres tests."
+    },
+    {
+      "severity": "medium",
+      "statement": "Lifecycle or approval state added without defaults/backfill tests could break existing open-mode markets.",
+      "mitigation": "Keep migrations additive, define compatibility projections or defaults, and test default/backfill behavior where practical."
+    },
+    {
+      "severity": "medium",
+      "statement": "Contract amendments stored as in-place title or description updates would undermine market-contract audit history.",
+      "mitigation": "Use append-only amendment/change-record storage with contract version references and backend-generated records."
     }
   ],
   "open_questions": [
@@ -937,6 +1274,26 @@
       "question": "Should future frontend notes reference spec-socialpredict-tasks/lib/design/design-plan.json instead of the older spec-socialpredict-tasks-auto path?",
       "why_it_matters": "The canonical design-plan path should be unambiguous across docs and task automation.",
       "blocking": false
+    },
+    {
+      "question": "Should moderator role/status, lifecycle/approval metadata, amendments, and cancellation/refund linkage land as separate migrations or be grouped by implementation slice?",
+      "why_it_matters": "Migration boundaries affect review size, rollback planning, and how much default/backfill behavior each PR must prove.",
+      "blocking": false
+    },
+    {
+      "question": "What exact fields make up the contract version reference SHA for market amendments and cancellations?",
+      "why_it_matters": "Cancellation audit linkage should identify the contract version that triggered an admin yank.",
+      "blocking": false
+    },
+    {
+      "question": "Which migration changes are practical to test with SQLite migration tests, and which require DSN-gated Postgres truth tests?",
+      "why_it_matters": "Schema existence/default tests and accounting truth tests prove different risks.",
+      "blocking": false
+    },
+    {
+      "question": "What is the durable relationship between cancellation/refund events and existing ledger transaction models?",
+      "why_it_matters": "Refund audit linkage must be queryable and reconstructable without duplicating accounting truth.",
+      "blocking": false
     }
   ],
   "next_steps": [
@@ -946,6 +1303,10 @@
     "Extract route-access and failure-translation policy into testable helpers where behavior can be preserved exactly.",
     "Declare frontend test tooling and an npm test command before adding a CI test gate.",
     "Use build-size report output to decide whether dependency cleanup, lazy loading, or budgets are warranted.",
-    "Confirm the canonical spec repo path and update any frontend notes that still point at spec-socialpredict-tasks-auto."
+    "Confirm the canonical spec repo path and update any frontend notes that still point at spec-socialpredict-tasks-auto.",
+    "Add a moderator-mode migration inventory that maps role/status, lifecycle/approval, amendment/change-record, and cancellation/refund audit needs to timestamped Go migration slices.",
+    "Use backend/migration/migrations/20251013_080000_core_models.go and 20251020_140500_add_market_labels.go as convention examples when reviewing new migrations.",
+    "For each moderator-mode storage PR, require the readable migration filename, compact migration.Register ID, additive/default behavior, and package-local migration test decision to be explicit in the PR description.",
+    "Plan DSN-gated Postgres truth tests before accepting cancellation/refund math as proven for admin yanks."
   ]
 }
